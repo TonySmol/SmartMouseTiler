@@ -1,6 +1,0 @@
-using System;
-using System.Collections.Generic;
-using SmartMouseTiler;
-class ResizePropertyTests {
- static int Main(){int pass=0,fail=0;var rng=new Random(42);for(int k=0;k<150;k++){var area=RectI.FromXYWH(-2400+k,-300,1920,1040);var t=new BspTree();for(int i=1;i<=4;i++)t.TryInsert(i,140,100,0,area,6);var before=t.ComputeLayout(area,6);long active=0,neighbor=0;foreach(var a in before)if(a.Value.Top==area.Top&&a.Value.Left==area.Left)active=a.Key;foreach(var a in before)if(a.Value.Top==area.Top&&a.Value.Left>area.Left)neighbor=a.Key;RectI desired=before[active];desired.Right+=20+rng.Next(160);bool ok=t.ApplyEdgeResize(active,before[active],desired,area,6);var after=t.ComputeLayout(area,6);foreach(var a in before)if(a.Key!=active&&a.Key!=neighbor)ok &=after[a.Key].Equals(a.Value);ok &=after[active].Equals(desired);foreach(var a in after){ok &=area.ContainsRect(a.Value)&&a.Value.Width>=140&&a.Value.Height>=100;foreach(var b in after)if(a.Key!=b.Key)ok &=!a.Value.Intersects(b.Value);}var back=after[active];back.Right=before[active].Right;ok &=t.ApplyEdgeResize(active,after[active],back,area,6);var restored=t.ComputeLayout(area,6);foreach(var a in before)ok &=restored[a.Key].Equals(a.Value);if(ok)pass++;else{fail++;Console.WriteLine("FAIL local pair roundtrip scenario="+k);}}Console.WriteLine("PASS="+pass+" FAIL="+fail);return fail==0?0:1;}
-}

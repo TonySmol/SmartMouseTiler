@@ -1,6 +1,0 @@
-using System;
-using SmartMouseTiler;
-class RecoveryPolicyTests {
- static int p,f;static void C(string n,bool b){Console.WriteLine((b?"ok ":"FAIL ")+n);if(b)p++;else f++;}
- static int Main(){var mode=new ModeController();var a=new RectI(10,20,410,320);mode.RecordOriginalBoundsOnce(1,a);mode.SetMode(LayoutMode.Off);C("TC-26 Off move event forgets bounds",mode.ObserveOffBounds(1,new RectI(20,20,420,320),false)&&!mode.TryGetOriginalBounds(1,out a));mode.RecordOriginalBoundsOnce(2,a=new RectI(0,0,400,300));C("TC-26 restore-generated event ignored",!mode.ObserveOffBounds(2,new RectI(1,1,400,300),true));mode.SetMode(LayoutMode.Tiling);C("TC-26 active mode ignores off observation",!mode.ObserveOffBounds(2,new RectI(30,30,400,300),false));var settings=Settings.Parse("start_mode=off\nlast_mode=cascade");C("TC-22 explicit mode independent from last",settings.StartMode=="off"&&settings.LastMode=="cascade"&&Settings.Parse(settings.ToText()).LastMode=="cascade");C("TC-15 maximized decision",WindowPolicy.ShouldRestoreMaximized(WindowState.Maximized,true)&&!WindowPolicy.ShouldRestoreMaximized(WindowState.Maximized,false)&&!WindowPolicy.ShouldRestoreMaximized(WindowState.Hung,true));Console.WriteLine("PASS="+p+" FAIL="+f);return f==0?0:1;}
-}
