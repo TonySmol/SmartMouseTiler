@@ -1,0 +1,11 @@
+using System;
+using System.Collections.Generic;
+using SmartMouseTiler;
+class LayoutTests {
+ static int pass,fail;static void C(string n,bool b){Console.WriteLine((b?"ok ":"FAIL ")+n);if(b)pass++;else fail++;}
+ static RectI B(List<WindowPlacement> p,long id){foreach(var x in p)if(x.Id==id)return x.Bounds;return new RectI();}
+ static int Main(){var a=new RectI(0,0,1920,1040);var m=new List<MonitorSpec>{new MonitorSpec("M",a,a)};var w=new List<WindowSpec>{new WindowSpec(1,"M",140,100,a),new WindowSpec(2,"M",140,100,a)};var ws=new WorkspaceManager();var r=ws.SyncTiling(m,w,1);var l=B(r.Placements,1);var right=B(r.Placements,2);bool gap=true;for(int x=l.Right;x<right.Left;x++){var d=ws.ComputeDropTarget(1,x,500);gap &=d.Action==DropAction.Swap&&d.TargetWindowId==2;}C("TC-18 exact gap band chooses neighbor Swap",gap);
+ var t=new BspTree();t.TryInsert(1,140,100,0,a,6);t.TryInsert(2,140,100,1,a,6);bool mono=true;int prev=0;for(int x=140;x<1780;x+=4){var old=t.ComputeLayout(a,6)[1];t.ApplyEdgeResize(1,old,new RectI(old.Left,old.Top,x,old.Bottom),a,6);var b=t.ComputeLayout(a,6)[1];mono &= b.Right>=prev&&Math.Abs(t.Root.Ratio*(a.Width-6)-b.Width)<=1;prev=b.Right;}C("TC-19 extreme resize monotonic and ratio matches pixels",mono);
+ var rng=new Random(42);bool all=true;int done=0;for(int k=0;k<200;k++){ws=new WorkspaceManager();var win=new List<WindowSpec>();for(int j=1;j<=6;j++)win.Add(new WindowSpec(j,"M",140+rng.Next(90),100+rng.Next(60),a));ws.SyncTiling(m,win,1);long dragged=1+rng.Next(6),target=1+rng.Next(6);if(target==dragged)target=target%6+1;RectI cell;if(!ws.TryGetTileBounds(target,out cell)){all=false;break;}int x=cell.Left+rng.Next(cell.Width),y=cell.Top+rng.Next(cell.Height);var before=ws.ComputeAllCurrentTilingPlacements();var d=ws.ComputeDropTarget(dragged,x,y);var afterPreview=ws.ComputeAllCurrentTilingPlacements();foreach(var p in before)if(!B(afterPreview,p.Id).Equals(p.Bounds))all=false;if(d.Action==DropAction.None)continue;bool ok=ws.ApplyDrop(dragged,d);var actual=B(ws.ComputeAllCurrentTilingPlacements(),dragged);all &=ok&&actual.ApproxEquals(d.PreviewRect,1);done++;}C("TC-09/30 200 seeded preview/commit and no model drift",all&&done>100);Console.WriteLine("scenarios="+done);Console.WriteLine("PASS="+pass+" FAIL="+fail);return fail==0?0:1;
+ }
+}

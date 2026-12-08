@@ -1,0 +1,9 @@
+using System;
+using System.Collections.Generic;
+using SmartMouseTiler;
+class ReflowTests {
+ static int p,f;static void C(string n,bool b){Console.WriteLine((b?"ok ":"FAIL ")+n);if(b)p++;else f++;}
+ static RectI B(List<WindowPlacement> ps,long id){foreach(var a in ps)if(a.Id==id)return a.Bounds;return new RectI();}
+ static bool Same(List<WindowPlacement>a,List<WindowPlacement>b){if(a.Count!=b.Count)return false;foreach(var x in a)if(!x.Bounds.Equals(B(b,x.Id)))return false;return true;}
+ static int Main(){var area=new RectI(0,0,1920,1040);var ms=new List<MonitorSpec>{new MonitorSpec("M",area,area)};var ww=new List<WindowSpec>();for(int i=1;i<=4;i++)ww.Add(new WindowSpec(i,"M",140,100,area,WindowState.Normal,100+i));var ws=new WorkspaceManager();ws.ReflowOnMinimize=true;ws.SyncTiling(ms,ww,1);var v=ww[1];v.State=WindowState.Minimized;ww[1]=v;var sync=ws.SyncTiling(ms,ww,1);C("reflow command geometry equals sync",Same(sync.Placements,ws.ComputeAllCurrentTilingPlacements()));RectI target=B(sync.Placements,3);var dt=ws.ComputeDropTarget(1,(target.Left+target.Right)/2,(target.Top+target.Bottom)/2);ws.CaptureUndo();bool applied=ws.ApplyDrop(1,dt);C("reflow hit test preview equals commit",dt.TargetWindowId==3&&applied&&dt.PreviewRect.ApproxEquals(B(ws.ComputeAllCurrentTilingPlacements(),1),1));C("reflow undo keeps displayed geometry",ws.UndoLayout()&&Same(sync.Placements,ws.ComputeAllCurrentTilingPlacements()));var before=ws.ComputeAllCurrentTilingPlacements();RectI tile=B(before,1);List<WindowPlacement> resized;ws.HandleLiveEdgeResize(1,tile,new RectI(tile.Left,tile.Top,tile.Right+80,tile.Bottom),out resized);var command=ws.ComputeAllCurrentTilingPlacements();C("reflow resize remains sync consistent",Same(command,ws.SyncTiling(ms,ww,1).Placements));Console.WriteLine("PASS="+p+" FAIL="+f);return f==0?0:1;}
+}
